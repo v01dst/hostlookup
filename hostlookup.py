@@ -9,7 +9,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = [
     "LookupResult", "LookupFailed", "parse_hosts_text", "default_hosts_path",
     "load_hosts", "lookup_host", "reverse_lookup", "service_name", "main",
@@ -133,16 +133,31 @@ def _resolve_one(query, hosts, reverse):
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="hostlookup", description=__doc__)
-    p.add_argument("queries", nargs="+", help="hostnames or IP addresses")
+    p.add_argument("queries", nargs="*", help="hostnames or IP addresses")
+    p.add_argument("--file", action="append", default=[],
+                   help="file with one hostname/IP per line (repeatable)")
     p.add_argument("--hosts", default=None, help="hosts file to consult first (default: system)")
     p.add_argument("--reverse", action="store_true", help="reverse-lookup every query as an IP")
     p.add_argument("--json", action="store_true", help="JSON output")
     args = p.parse_args(argv)
+    queries = list(args.queries)
+    for list_path in args.file or []:
+        try:
+            for raw_line in Path(list_path).read_text(
+                    encoding="utf-8", errors="replace").splitlines():
+                line = raw_line.split("#", 1)[0].strip()
+                if line:
+                    queries.append(line)
+        except OSError as exc:
+            print(f"error: cannot read {list_path}: {exc}", file=sys.stderr)
+            return 2
+    if not queries:
+        p.error("give at least one hostname/IP or --file")
 
     hosts = load_hosts(args.hosts)
     results = []
     failed = 0
-    for query in args.queries:
+    for query in queries:
         try:
             result = _resolve_one(query, hosts, args.reverse)
         except LookupFailed as exc:

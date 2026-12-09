@@ -81,6 +81,20 @@ class TestHostlookup(unittest.TestCase):
 
         self.assertEqual(hostlookup.main(["no-such-host.invalid"]), 1)
 
+    def test_cli_file_queries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hosts_path = Path(tmp) / "hosts"
+            hosts_path.write_text("10.1.1.1 alpha\n10.2.2.2 beta\n", encoding="utf-8")
+            list_path = Path(tmp) / "names.txt"
+            list_path.write_text("# comment\nalpha\n\nbeta\n", encoding="utf-8")
+            out = io.StringIO()
+            with redirect_stdout(out):
+                rc = hostlookup.main(
+                    ["--hosts", str(hosts_path), "--file", str(list_path)])
+            self.assertEqual(rc, 0)
+            self.assertIn("10.1.1.1", out.getvalue())
+            self.assertIn("10.2.2.2", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
