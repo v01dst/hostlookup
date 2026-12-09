@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hostlookup"
+version = "0.1.0"
+description = "Resolve hostnames via the hosts file then DNS, plus reverse lookups. Pure Python stdlib."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "v01dst" }]
+keywords = ["dns", "hosts", "lookup", "network", "cli"]
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License"]
+
+[project.scripts]
+hostlookup = "hostlookup:main"
+
+[tool.setuptools]
+py-modules = ["hostlookup"]
